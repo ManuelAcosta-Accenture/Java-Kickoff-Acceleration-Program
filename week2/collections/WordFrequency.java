@@ -1,23 +1,20 @@
-import java.util.HashMap;
-import java.util.Map;
+void main(){
+    String sentence;
 
-void main() {
-    String sentence = IO.readln("Escribe una oración: ");
+    //Java is great and Java is powerful
+    sentence = IO.readln("Escribe una palabra: ");
+    String[] words = sentence.split(" ");
 
-    HashMap<String, Integer> wordCount = new HashMap<>();
+    Map<String,Integer> counts = new LinkedHashMap<>();
+    int count;
 
-    String[] words = sentence.split("\\s+");
-
-    for (String word : words) {
-        if (wordCount.containsKey(word)) {
-            wordCount.put(word, wordCount.get(word) + 1);
-        }
-        else {
-            wordCount.put(word, 1);
-        }
+    for (String word : words){
+        counts.put(word, counts.getOrDefault(word, 0)+1);
     }
 
-    for (Map.Entry<String, Integer> entry : wordCount.entrySet()) {
-        IO.println(entry.getKey() + " = " + entry.getValue());
+    for (Map.Entry<String, Integer> countResult : counts.entrySet()){
+
+        IO.println(countResult.getKey() +" = "+countResult.getValue());
     }
+
 }
