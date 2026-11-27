@@ -17,24 +17,35 @@ class Product {
     }
 
     public int getId() {
-        return id;
+        return this.id;
     }
 
     public int getQuantity() {
-        return quantity;
+        return this.quantity;
     }
 
     public int getMinStock() {
-        return minStock;
+        return this.minStock;
     }
+
+    public String getName(){return this.name;}
 
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+
+        if(hasLowStock()){
+            IO.println("ALERTA\n"+this.name+" tiene bajo stock\n");
+        }
     }
 
     public void display() {
-        IO.println("ID: " + id + "\nNombre: " + name + "\nPrecio: $" + price + "\nCantidad: " + quantity + "\nStock minimo: " + minStock
-        );
+        IO.println("ID: " + id + "\nProducto: " + name + "\nPrecio: $" + price + "\nCantidad: " + quantity + "\nStock minimo: " + minStock+"\n");
+    }
+
+    public boolean hasLowStock(){
+
+        return this.getQuantity() <= this.getMinStock();
+
     }
 }
 
@@ -50,52 +61,65 @@ class StockMovement {
             }
 
             public void display() {
-                IO.println(
-                        "Producto ID: " + productId + "\nTipo: " + type + "\nCantidad: " + amount
-                );
+                IO.println("Producto ID: " + productId + "\nTipo: " + type + "\nCantidad: " + amount+"\n");
             }
-        }
+}
 
 
         class Inventory {
-            private LinkedList<Product> products = new LinkedList<>();
-            private LinkedList<StockMovement> movements = new LinkedList<>();
+            private LinkedList<Product> products;
+            private LinkedList<StockMovement> movements;
+
+            public Inventory(){
+                this.products = new LinkedList<>();
+                this.movements = new LinkedList<>();
+            }
 
             // Add
             public void addProduct(Product product) {
+
                 if (searchProduct(product.getId()) != null) {
                     IO.println("Ya existe un producto con ese ID.");
                     return;
                 }
 
-                products.add(product);
+
+                this.products.add(product);
+                if(product.hasLowStock()){
+                    IO.println("ALERTA\n"+product.name+" tiene bajo stock\n");
+                }
                 IO.println("Producto agregado correctamente.");
             }
 
             // Search
             public Product searchProduct(int id) {
+
+                if (this.products.isEmpty()) {
+                    return null;
+                }
+
                 for (Product product : products) {
                     if (product.getId() == id) {
                         return product;
                     }
                 }
-
                 return null;
             }
 
             // Show
             public void showInventory() {
-                if (products.isEmpty()) {
+
+                if (this.products.isEmpty()) {
                     IO.println("El inventario esta vacio.");
                     return;
                 }
 
-                for (Product product : products) {
+                for (Product product : this.products) {
                     product.display();
                 }
             }
 
-            // Register stock
+            // Agregar o quitar stock
             public void stockMovement(int id, int amount, boolean entry) {
                 Product product = searchProduct(id);
 
@@ -111,55 +135,40 @@ class StockMovement {
 
                 int newQuantity;
 
-                if (entry) {
+                if (entry) { //agregar
                     newQuantity = product.getQuantity() + amount;
-                } else {
+                }
+                else {
                     if (amount > product.getQuantity()) {
                         IO.println("No hay suficiente stock.");
                         return;
                     }
 
-                    newQuantity = product.getQuantity() - amount;
+                    newQuantity = product.getQuantity() - amount; //quitar
                 }
 
                 product.setQuantity(newQuantity);
 
                 String type = entry ? "ENTRADA" : "SALIDA";
-                movements.add(new StockMovement(id, type, amount));
+
+                this.movements.add(new StockMovement(id, type, amount));
 
                 IO.println("Movimiento registrado correctamente.");
-                IO.println("Stock actual: " + newQuantity);
+                IO.println("Producto: "+product.getName()+" Stock actual: " + newQuantity);
             }
 
             // Show movement
             public void showMovements() {
-                if (movements.isEmpty()) {
+                if (this.movements.isEmpty()) {
                     IO.println("No hay movimientos registrados.");
                     return;
                 }
 
-                for (StockMovement movement : movements) {
+                for (StockMovement movement : this.movements) {
                     movement.display();
-                    IO.println("--------------------");
                 }
             }
 
-            // Detect low stock
-            public void detectLowStock() {
-                boolean found = false;
-
-                for (Product product : products) {
-                    if (product.getQuantity() <= product.getMinStock()) {
-                        IO.println("ALERTA: STOCK BAJO");
-                        product.display();
-                        found = true;
-                    }
-                }
-
-                if (!found) {
-                    IO.println("No hay productos con stock bajo.");
-                }
-            }
         }
 
         void main() {
@@ -173,9 +182,8 @@ class StockMovement {
                 3. Buscar producto
                 4. Agregar stock de un producto
                 5. Quitar stock de un producto
-                6. Detectar stock bajo
-                7. Mostrar movimientos
-                8. Salir
+                6. Mostrar movimientos
+                7. Salir
                 """);
 
                 opc = Integer.parseInt(IO.readln("Elige una opcion: "));
@@ -198,6 +206,7 @@ class StockMovement {
                         );
 
                         inventory.addProduct(product);
+                        IO.println();
                     }
 
                     case 2 -> inventory.showInventory();
@@ -212,7 +221,7 @@ class StockMovement {
                         if (product != null) {
                             product.display();
                         } else {
-                            IO.println("Producto no encontrado.");
+                            IO.println("Producto no encontrado.\n");
                         }
                     }
 
@@ -228,14 +237,12 @@ class StockMovement {
                         inventory.stockMovement(id, amount, opc == 4);
                     }
 
-                    case 6 -> inventory.detectLowStock();
+                    case 6 -> inventory.showMovements();
 
-                    case 7 -> inventory.showMovements();
-
-                    case 8 -> IO.println("byee...");
+                    case 7 -> IO.println("byee...");
 
                     default -> IO.println("Opcion no valida.");
                 }
 
-            } while (opc != 8);
+            } while (opc != 7);
         }
